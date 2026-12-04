@@ -117,14 +117,14 @@ impl<'a, 'brand, T> GhostBorrowMut<'a, 'brand> for &'a [GhostCell<'brand, T>] {
         Ok(unsafe { self.borrow_mut_unchecked(token) })
     }
 
-    unsafe fn borrow_mut_unchecked(self, _: &'a mut GhostToken<'brand>) -> Self::Result {
+    unsafe fn borrow_mut_unchecked(self, _: &'a mut GhostToken<'brand>) -> Self::Result { unsafe {
         //  Safety:
         //  -   Exclusive access to the `GhostToken` ensures exclusive access to the cells' content, if unaliased.
         //  -   `GhostCell` is `repr(transparent)`, hence `T` and `GhostCell<T>` have the same memory representation.
         //  -   All cells are adjacent in memory, hence distinct from one another.
         #[allow(mutable_transmutes)]
         mem::transmute::<Self, Self::Result>(self)
-    }
+    }}
 }
 
 impl<'a, 'brand, T, const N: usize> GhostBorrowMut<'a, 'brand> for &'a [GhostCell<'brand, T>; N] {
@@ -137,14 +137,14 @@ impl<'a, 'brand, T, const N: usize> GhostBorrowMut<'a, 'brand> for &'a [GhostCel
         Ok(unsafe { self.borrow_mut_unchecked(token) })
     }
 
-    unsafe fn borrow_mut_unchecked(self, _: &'a mut GhostToken<'brand>) -> Self::Result {
+    unsafe fn borrow_mut_unchecked(self, _: &'a mut GhostToken<'brand>) -> Self::Result { unsafe {
         //  Safety:
         //  -   Exclusive access to the `GhostToken` ensures exclusive access to the cells' content, if unaliased.
         //  -   `GhostCell` is `repr(transparent)`, hence `T` and `GhostCell<T>` have the same memory representation.
         //  -   All cells are adjacent in memory, hence distinct from one another.
         #[allow(mutable_transmutes)]
         mem::transmute::<Self, Self::Result>(self)
-    }
+    }}
 }
 
 impl<'a, 'brand, T: ?Sized, const N: usize> GhostBorrowMut<'a, 'brand> for [&'a GhostCell<'brand, T>; N] {
@@ -159,7 +159,7 @@ impl<'a, 'brand, T: ?Sized, const N: usize> GhostBorrowMut<'a, 'brand> for [&'a 
         Ok(unsafe { self.borrow_mut_unchecked(token) })
     }
 
-    unsafe fn borrow_mut_unchecked(self, _: &'a mut GhostToken<'brand>) -> Self::Result {
+    unsafe fn borrow_mut_unchecked(self, _: &'a mut GhostToken<'brand>) -> Self::Result { unsafe {
         //  Safety:
         //  -   Exclusive access to the `GhostToken` ensures exclusive access to the cells' content, if unaliased.
         //  -   The caller guarantees the cells are not aliased.
@@ -167,7 +167,7 @@ impl<'a, 'brand, T: ?Sized, const N: usize> GhostBorrowMut<'a, 'brand> for [&'a 
         //  -   `[&'a GhostCell<'brand, T>; N]` implements `Copy`, so no `mem::forget` is needed.
         //  -   We can't use `mem::transmute`, because of https://github.com/rust-lang/rust/issues/61956.
         ptr::read(&self as *const _ as *const Self::Result)
-    }
+    }}
 }
 
 macro_rules! last {
@@ -198,14 +198,14 @@ macro_rules! generate_public_instance {
                 Ok(unsafe { self.borrow_mut_unchecked(token) })
             }
 
-            unsafe fn borrow_mut_unchecked(self, _: &'a mut GhostToken<'brand>) -> Self::Result {
+            unsafe fn borrow_mut_unchecked(self, _: &'a mut GhostToken<'brand>) -> Self::Result { unsafe {
                 let ($($name,)*) = self;
 
                 //  Safety:
                 //  -   Exclusive access to the `GhostToken` ensures exclusive access to the cells' content, if unaliased.
                 //  -   The caller guarantees the cells are not aliased.
                 ( $( &mut * $name.as_ptr(),)* )
-            }
+            }}
         }
 
         impl<'a, 'brand, $($type_letter,)*> GhostBorrowMut<'a, 'brand>
@@ -222,14 +222,14 @@ macro_rules! generate_public_instance {
                 Ok(unsafe { self.borrow_mut_unchecked(token) })
             }
 
-            unsafe fn borrow_mut_unchecked(self, _: &'a mut GhostToken<'brand>) -> Self::Result {
+            unsafe fn borrow_mut_unchecked(self, _: &'a mut GhostToken<'brand>) -> Self::Result { unsafe {
                 //  Safety:
                 //  -   Exclusive access to the `GhostToken` ensures exclusive access to the cells' content, if unaliased.
                 //  -   `GhostCell` is `repr(transparent)`, hence `T` and `GhostCell<T>` have the same memory representation.
                 //  -   All cells are adjacent in memory, hence distinct from one another.
                 #[allow(mutable_transmutes)]
                 core::mem::transmute::<Self, Self::Result>(self)
-            }
+            }}
         }
     };
 }
