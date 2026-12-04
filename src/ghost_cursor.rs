@@ -276,13 +276,13 @@ impl<'a, 'brand, T: ?Sized> GhostCursor<'a, 'brand, T> {
 //  Implementation
 //
 
-unsafe fn as_ref<'a, T: ?Sized>(ptr: NonNull<T>) -> &'a T {
+unsafe fn as_ref<'a, T: ?Sized>(ptr: NonNull<T>) -> &'a T { unsafe {
     &*ptr.as_ptr()
-}
+}}
 
-unsafe fn as_mut<'a, T: ?Sized>(ptr: NonNull<T>) -> &'a mut T {
+unsafe fn as_mut<'a, T: ?Sized>(ptr: NonNull<T>) -> &'a mut T { unsafe {
     &mut *ptr.as_ptr()
-}
+}}
 
 #[doc(hidden)]
 pub mod compile_tests {
